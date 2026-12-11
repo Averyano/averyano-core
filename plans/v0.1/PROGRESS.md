@@ -3,7 +3,7 @@
 STATUS: RUNNING
 
 ## Next
-A6 historyRouter (links, popstate direction, scroll option)
+Review A (code review of src/), then B1 fetchRouter
 
 ## Done
 - A1 Tooling: 0.1.0-dev package (ESM, exports, no deps), vitest 5 + happy-dom 21, old src/dist removed.
@@ -11,6 +11,7 @@ A6 historyRouter (links, popstate direction, scroll option)
 - A3 Component: query on mount (0.0.x selector rules, nested keys fixed), lifecycle mount/destroy idempotent + remountable, static vs dynamic children, listen/onCleanup/$on/$once/$emit auto-cleaned, walk (37 tests).
 - A4 App: raf or custom ticker (gsap.ticker-shaped), delta clamped [0,maxDelta], update walk (persistent then page), coalesced/debounced resize, add/remove, destroy; Page base with async show/hide/onRoute (49 tests).
 - A5 Router core: compiled patterns (:p, :p?, *, multi-path, trailing slash, decode, other origin → null), locales strip/localize, serialized queue (latest waiting wins, superseded resolves), pipelines initial / other page (load ∥ leave → commit → enter) / same page (commit → onRoute) / hash / same, reuse rule (route.reuse ?? adapter.reuse ?? !adapter.load), lazy pages, title, fail + error paths, staticRouter default (71 tests).
+- A6 historyRouter: one delegated click listener, link rules (modifiers, target, download, rel=external, other origin, non-http, same-page hash, data-router-ignore, selector option), data-router-history=replace, popstate with back/forward from a history.state index, URL kept in step when popstate lands mid-navigation, hash scroll, scroll:'top' (96 tests).
 
 ## Decisions (taken without the user)
 - 2026-12-11 Branches: `v0.1` in @avery (from master c6daef1), `framework` in the portfolio (from master 5fb06da).
@@ -29,3 +30,4 @@ A6 historyRouter (links, popstate direction, scroll option)
 - 2026-12-11 A3 done.
 - 2026-12-11 A4 done.
 - 2026-12-11 A5 done.
+- 2026-12-11 A6 done.

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Home · Avery example</title>
+		<meta name="description" content="Example site for @averyano/core." />
+		<meta property="og:title" content="Home" />
+		<link rel="icon" href="data:," />
+		<link rel="stylesheet" href="/src/style.css" />
+		<script type="module" src="/src/site.js"></script>
+	</head>
+	<body>
+		<canvas class="orb" aria-hidden="true"></canvas>
+		<nav class="nav">
+			<a href="/">Home</a>
+			<a href="/about">About</a>
+			<a href="/cases/one">Case one</a>
+			<a href="/cases/two">Case two</a>
+			<a href="/states">States demo</a>
+		</nav>
+		<main class="wrapper">
+			<div class="content" data-template="home">
+				<h1>Home</h1>
+				<p>Pages swap through fetchRouter; the orb is a persistent component and keeps animating.</p>
+				<button class="counter" type="button">Clicked <span>0</span> times</button>
+				<ul class="cases"><li><a href="/cases/one">Case one</a></li><li><a href="/cases/two">Case two</a></li></ul>
+			</div>
+		</main>
+	</body>
+</html>

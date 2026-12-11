@@ -1,0 +1,56 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	font: 16px/1.5 system-ui, sans-serif;
+	background: #0d0d10;
+	color: #eee;
+}
+a {
+	color: inherit;
+}
+.orb {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: -1;
+}
+.nav {
+	display: flex;
+	gap: 16px;
+	padding: 24px 32px;
+}
+.content {
+	padding: 32px;
+	max-width: 720px;
+}
+.tall {
+	height: 150vh;
+}
+.stage {
+	position: relative;
+	height: 70vh;
+	margin: 0 32px;
+}
+.slot {
+	position: absolute;
+	width: 120px;
+	height: 120px;
+	display: grid;
+	place-items: center;
+	background: #2a2a33;
+	border-radius: 12px;
+	font-size: 32px;
+}
+.slot.is-open {
+	background: #4a6cff;
+}
+.status {
+	position: absolute;
+	bottom: 0;
+}

@@ -17,7 +17,11 @@
 	"sideEffects": false,
 	"scripts": {
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"example": "vite --config examples/site/vite.config.js",
+		"example:build": "vite build --config examples/site/vite.config.js",
+		"example:preview": "vite preview --config examples/site/vite.config.js",
+		"check": "node scripts/check/site.mjs"
 	},
 	"author": "@averyano",
 	"license": "ISC",
@@ -27,6 +31,8 @@
 	},
 	"devDependencies": {
 		"happy-dom": "^21.0.4",
+		"playwright-core": "^1.66.0",
+		"vite": "^8.4.2",
 		"vitest": "^5.1.2"
 	}
 }

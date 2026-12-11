@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>States · Avery example</title>
+		<meta name="description" content="One page, many URLs: historyRouter." />
+		<link rel="icon" href="data:," />
+		<link rel="stylesheet" href="/src/style.css" />
+		<script type="module" src="/src/states.js"></script>
+	</head>
+	<body>
+		<nav class="nav">
+			<a href="/" data-router-ignore>Site</a>
+			<a href="/states">All</a>
+			<a href="/states/a">A</a>
+			<a href="/states/b">B</a>
+			<a href="/states/c">C</a>
+		</nav>
+		<main class="stage" data-template="states">
+			<div class="slot" data-id="a">A</div>
+			<div class="slot" data-id="b">B</div>
+			<div class="slot" data-id="c">C</div>
+			<p class="status"></p>
+		</main>
+	</body>
+</html>

@@ -3,7 +3,7 @@
 STATUS: RUNNING
 
 ## Next
-B2 examples (vite multi-page with fetchRouter + history states demo); apply Review A findings when the reviewer reports
+B4 Barba adapter example + docs (README, CLAUDE.md, CHANGELOG), then Review B
 
 ## Done
 - A1 Tooling: 0.1.0-dev package (ESM, exports, no deps), vitest 5 + happy-dom 21, old src/dist removed.
@@ -14,6 +14,7 @@ B2 examples (vite multi-page with fetchRouter + history states demo); apply Revi
 - A6 historyRouter: one delegated click listener, link rules (modifiers, target, download, rel=external, other origin, non-http, same-page hash, data-router-ignore, selector option), data-router-history=replace, popstate with back/forward from a history.state index, URL kept in step when popstate lands mid-navigation, hash scroll, scroll:'top' (96 tests).
 - B1 fetchRouter: fetch (Accept html, same-origin creds), LRU cache + hover/touch prefetch, redirect keeps final URL, container swap + wrapper data-page + ctx.template, head swap (title, description, robots, theme-color, og, twitter, canonical, hreflang, html lang/dir), manual scroll restoration saved in history.state, top/hash scroll, fail → location.assign (popstate → reload), NavigationError (111 tests).
 - Review A (reviewer agent, 4 bugs + 9 risks, all fixed with regression tests): queue marked running before the task starts (beforeLeave → app.go no longer runs two navigations), try/finally unlock + error hook guarded, replace option, page resolved alongside load (lazy chunk failure → fail, not blank page), destroy aborts in-flight navigation, navigate after destroy cancelled, initial notfound event, href="#" left to browser, popstate onto stateless entries keeps index, emit skips listeners removed mid-emit, listen/onCleanup after destroy, $on off drops its cleanup, App destroy is final, encoded static segments, missing root → null elements (123 tests).
+- B2 examples/site (vite MPA, clean URLs in dev + preview): fetchRouter site (home/about/cases with WAAPI fade pages, persistent canvas Orb) + /states historyRouter demo (onRoute WAAPI moves, deep links). B3 scripts/check/site.mjs (bun run check; playwright-core + system Chrome against vite preview): 26/26 twice — persistent update loop, head swap, no document reload, scroll top/restore, hash target, fresh page instances without duplicate listeners, back mid-transition consistent, rapid clicks, cmd-click new tab, 60 navigations add no window/document/bus listeners (CDP), deep links, states onRoute/back/spam, data-router-ignore full load, 0 console errors.
 
 ## Decisions (taken without the user)
 - 2026-12-11 Branches: `v0.1` in @avery (from master c6daef1), `framework` in the portfolio (from master 5fb06da).
@@ -37,3 +38,4 @@ B2 examples (vite multi-page with fetchRouter + history states demo); apply Revi
 - 2026-12-11 A6 done.
 - 2026-12-11 B1 done.
 - 2026-12-11 Review A done.
+- 2026-12-11 B2+B3 done.

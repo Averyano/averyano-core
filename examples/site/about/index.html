@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>About · Avery example</title>
+		<meta name="description" content="About the example." />
+		<meta property="og:title" content="About" />
+		<link rel="icon" href="data:," />
+		<link rel="stylesheet" href="/src/style.css" />
+		<script type="module" src="/src/site.js"></script>
+	</head>
+	<body>
+		<canvas class="orb" aria-hidden="true"></canvas>
+		<nav class="nav">
+			<a href="/">Home</a>
+			<a href="/about">About</a>
+			<a href="/cases/one">Case one</a>
+			<a href="/cases/two">Case two</a>
+			<a href="/states">States demo</a>
+		</nav>
+		<main class="wrapper">
+			<div class="content" data-template="about">
+				<h1>About</h1>
+				<p>Scroll down, follow a link, come back: the position is restored.</p>
+				<div class="tall"></div>
+				<section id="team"><h2>Team</h2><p><a href="/cases/one">Case one</a></p></section>
+			</div>
+		</main>
+	</body>
+</html>

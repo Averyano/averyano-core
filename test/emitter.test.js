@@ -47,7 +47,7 @@ describe('Emitter', () => {
 		expect(b).not.toHaveBeenCalled()
 	})
 
-	test('removing a listener during emit does not skip others', () => {
+	test('a listener removed during emit is skipped, the rest still run', () => {
 		const e = new Emitter()
 		const calls = []
 		let offB
@@ -58,9 +58,9 @@ describe('Emitter', () => {
 		offB = e.on('x', () => calls.push('b'))
 		e.on('x', () => calls.push('c'))
 		e.emit('x')
-		expect(calls).toEqual(['a', 'b', 'c'])
+		expect(calls).toEqual(['a', 'c'])
 		e.emit('x')
-		expect(calls).toEqual(['a', 'b', 'c', 'a', 'c'])
+		expect(calls).toEqual(['a', 'c', 'a', 'c'])
 	})
 
 	test('clear by name and all', () => {

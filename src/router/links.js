@@ -14,13 +14,15 @@ export function linkFromEvent(event, { links = defaultLinkOptions.links, ignore 
 	if ((anchor.getAttribute('rel') ?? '').split(/\s+/).includes('external')) return null
 	const url = new URL(href, location.href)
 	if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return null
-	if (url.pathname === location.pathname && url.search === location.search && url.hash) return null
+	if (url.pathname === location.pathname && url.search === location.search && (url.hash || href.trim().startsWith('#'))) return null
 	return { anchor, url }
 }
 
 export const STATE_KEY = '__avery'
 
-export const stateIndex = (state) => (typeof state?.[STATE_KEY] === 'number' ? state[STATE_KEY] : 0)
+export const hasIndex = (state) => typeof state?.[STATE_KEY] === 'number'
+
+export const stateIndex = (state, fallback = 0) => (hasIndex(state) ? state[STATE_KEY] : fallback)
 
 export function writeHistory(mode, url, index, state = null) {
 	const data = { ...(state ?? {}), [STATE_KEY]: index }

@@ -12,8 +12,9 @@ export const staticRouter = () => ({
 
 export class Router {
 	#compiled
-	#running = null
+	#running = false
 	#pending = null
+	#controller = null
 
 	constructor(app, { routes = [], adapter, locales = null } = {}) {
 		this.app = app
@@ -25,7 +26,7 @@ export class Router {
 	}
 
 	get isNavigating() {
-		return this.#running !== null
+		return this.#running
 	}
 
 	match(url) {
@@ -46,12 +47,16 @@ export class Router {
 		this.isStarted = true
 		await this.adapter.start?.(this)
 		const to = this.match(location.href)
-		if (!to) return
+		if (!to) {
+			this.app.emit('notfound', { url: location.href })
+			return
+		}
 		await this.#queue(() => this.#initial(to))
 	}
 
 	destroy() {
 		this.isStarted = false
+		this.#controller?.abort()
 		this.#pending?.resolve({ superseded: true })
 		this.#pending = null
 		this.adapter.destroy?.()
@@ -63,6 +68,7 @@ export class Router {
 	}
 
 	navigate(url, options = {}) {
+		if (!this.isStarted) return Promise.resolve({ cancelled: true })
 		if (this.#running) {
 			this.#pending?.resolve({ superseded: true })
 			let resolve
@@ -73,7 +79,9 @@ export class Router {
 		return this.#queue(() => this.#perform(url, options))
 	}
 
-	context(to, { trigger = 'api', history = 'push', direction = null, state = null, initial = false } = {}) {
+	context(to, options = {}) {
+		const { trigger = 'api', direction = null, state = null, initial = false } = options
+		const history = options.history ?? (options.replace ? 'replace' : 'push')
 		return { app: this.app, router: this, from: this.app.route, to, trigger, history, direction, state, initial, template: null }
 	}
 
@@ -87,11 +95,11 @@ export class Router {
 		app.page = null
 	}
 
-	async enter(ctx) {
+	async enter(ctx, resolved) {
 		const { app } = this
-		const page = await this.#createPage(ctx)
 		app.route = ctx.to
-		if (!page) return
+		const page = resolved === undefined ? await this.#createPage(ctx.to) : resolved
+		if (!page || !this.isStarted) return
 		page.route = ctx.to
 		page.template = ctx.to.route.name ?? ctx.template ?? null
 		app.page = page
@@ -112,21 +120,20 @@ export class Router {
 	}
 
 	async #queue(task) {
+		this.#running = true
 		let result
-		const run = (async () => {
-			try {
-				result = await task()
-			} catch (error) {
-				await this.#error(error)
+		try {
+			result = await task()
+		} catch (error) {
+			await this.#error(error)
+		} finally {
+			this.#running = false
+			const next = this.#pending
+			this.#pending = null
+			if (next) {
+				if (this.isStarted) this.navigate(next.url, next.options).then(next.resolve)
+				else next.resolve({ cancelled: true })
 			}
-		})()
-		this.#running = run
-		await run
-		this.#running = null
-		const next = this.#pending
-		this.#pending = null
-		if (next && this.isStarted) {
-			this.navigate(next.url, next.options).then(next.resolve)
 		}
 		return result ?? {}
 	}
@@ -165,37 +172,45 @@ export class Router {
 		}
 
 		const controller = new AbortController()
+		this.#controller = controller
 		const loading = this.adapter.load
 			? Promise.resolve().then(() => this.adapter.load(to, { signal: controller.signal, ctx }))
 			: Promise.resolve(null)
+		const resolving = this.#createPage(to)
 		loading.catch(() => {})
+		resolving.catch(() => {})
 		await this.leave(ctx)
 		let loaded
+		let page
 		try {
-			loaded = await loading
+			;[loaded, page] = await Promise.all([loading, resolving])
 		} catch (error) {
+			if (controller.signal.aborted) return { to, cancelled: true }
 			return this.#fail(to, error, ctx)
+		} finally {
+			if (this.#controller === controller) this.#controller = null
 		}
+		if (!this.isStarted) return { to, cancelled: true }
 		await this.adapter.commit?.(to, loaded, ctx)
 		this.#applyTitle(to)
-		await this.enter(ctx)
+		await this.enter(ctx, page)
 		return { to }
 	}
 
 	#reuses(from, to) {
-		if (!from.route || !to.route) return false
+		if (!from.route || !to.route || !this.app.page) return false
 		const samePage = from.route === to.route || (from.route.page && from.route.page === to.route.page)
 		if (!samePage) return false
 		return to.route.reuse ?? this.adapter.reuse ?? !this.adapter.load
 	}
 
-	async #createPage(ctx) {
-		let page = ctx.to.route.page
+	async #createPage(to) {
+		let page = to.route.page
 		if (!page) return null
 		if (typeof page === 'function' && !isComponentClass(page)) {
-			const loaded = await page(ctx)
+			const loaded = await page(to)
 			page = loaded?.default ?? loaded
-			ctx.to.route.page = page
+			to.route.page = page
 		}
 		return isComponentClass(page) ? new page() : page
 	}
@@ -218,9 +233,14 @@ export class Router {
 	}
 
 	async #error(error) {
-		const handled = this.app.hooks?.error || this.app.listenerCount('error') > 0
-		if (this.app.hooks?.error) await this.app.hooks.error(error)
-		this.app.emit('error', error)
+		const { app } = this
+		const handled = Boolean(app.hooks?.error) || app.listenerCount('error') > 0
+		try {
+			if (app.hooks?.error) await app.hooks.error(error)
+			app.emit('error', error)
+		} catch (secondary) {
+			console.error(secondary)
+		}
 		if (!handled) console.error(error)
 	}
 }

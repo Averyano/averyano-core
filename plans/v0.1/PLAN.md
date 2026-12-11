@@ -22,11 +22,16 @@ give each project its own URL.
   (string → element / NodeList / null; arrays; nested objects keyed by their own key, not by
   the `findParent` search), resolved on mount, not in the constructor. `refresh()` re-queries.
 - Lifecycle (driven by the parent / app):
-  `mount(parent)` → query → `create()` → children mount → `addEventListeners()` → `onResize(viewport)`.
+  `mount(parent)` → query → children declared in the constructor (or added before mount) mount →
+  `create()` (children added here mount at once) → `addEventListeners()` → `onResize(viewport)`.
+  A child whose markup the parent renders in `create()` is added in `create()`.
   `update(frame)` every frame while mounted (only components that define it).
   `onResize({ width, height, dpr })` top-down.
   `destroy()` → children destroy (reverse) → `removeEventListeners()` → automatic cleanup
   (listen(), $on(), onCleanup()) → detached. Idempotent. A destroyed component can mount again.
+- No root element found (selector given, nothing matched) → `elements` resolve to null, never to
+  document-wide matches. No selector at all → children are queried in the document.
+- `listen()` on an unmounted component is a no-op; `onCleanup()` on an unmounted component runs at once.
 - Self-cleaning helpers: `listen(target, type, fn, opts)`, `$on(name, fn)` (app bus),
   `$emit(name, ...args)`, `onCleanup(fn)`, `add(child)`, `remove(child)`.
   `this.app`, `this.parent` set on mount. `$on` before mount is deferred to mount.
@@ -48,7 +53,7 @@ new App({
   locales: { codes: ['en', 'fr'], fallback: 'en' },
   hooks: { beforeLeave, afterLeave, beforeEnter, afterEnter, error },   // awaited
 })
-await app.start(); app.go(url, { replace }); app.page; app.route; app.destroy()
+await app.start(); app.go(url, { replace }); app.page; app.route; app.destroy()   // destroy is final
 ```
 - Frame loop: one rAF (or given ticker); `frame = { time, delta }`, delta in seconds, clamped
   to `[0, maxDelta]` (rAF's first timestamp can predate performance.now()).

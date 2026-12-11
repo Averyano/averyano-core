@@ -3,7 +3,7 @@ import { resolveElement, resolveElements } from './dom.js'
 
 export class Component extends Emitter {
 	#controller = null
-	#cleanups = []
+	#cleanups = new Set()
 	#pendingBus = []
 	#dynamic = new WeakSet()
 
@@ -46,7 +46,8 @@ export class Component extends Emitter {
 		this.removeEventListeners()
 		this.#controller?.abort()
 		this.#controller = null
-		const cleanups = this.#cleanups.splice(0).reverse()
+		const cleanups = [...this.#cleanups].reverse()
+		this.#cleanups.clear()
 		for (const fn of cleanups) {
 			try {
 				fn()
@@ -68,9 +69,13 @@ export class Component extends Emitter {
 
 	onResize() {}
 
+	get scope() {
+		return this.selector ? this.element : document
+	}
+
 	query() {
 		this.element = resolveElement(this.selector)
-		this.elements = resolveElements(this.selectorChildren, this.element)
+		this.elements = resolveElements(this.selectorChildren, this.scope)
 		return this
 	}
 
@@ -79,11 +84,11 @@ export class Component extends Emitter {
 	}
 
 	$(selector) {
-		return (this.element ?? document).querySelector(selector)
+		return this.scope?.querySelector(selector) ?? null
 	}
 
 	$$(selector) {
-		return [...(this.element ?? document).querySelectorAll(selector)]
+		return this.scope ? [...this.scope.querySelectorAll(selector)] : []
 	}
 
 	add(child) {
@@ -111,6 +116,7 @@ export class Component extends Emitter {
 	}
 
 	listen(target, type, fn, options = {}) {
+		if (!this.isMounted) return () => {}
 		const targets = typeof target?.addEventListener === 'function' ? [target] : [...(target ?? [])]
 		this.#controller ??= new AbortController()
 		const opts = typeof options === 'boolean' ? { capture: options } : options
@@ -121,14 +127,22 @@ export class Component extends Emitter {
 	}
 
 	onCleanup(fn) {
-		this.#cleanups.push(fn)
+		if (!this.isMounted) {
+			fn()
+			return fn
+		}
+		this.#cleanups.add(fn)
 		return fn
 	}
 
 	$on(name, fn) {
 		if (this.app) {
-			const off = this.app.on(name, fn)
-			this.#cleanups.push(off)
+			const unsubscribe = this.app.on(name, fn)
+			const off = () => {
+				this.#cleanups.delete(off)
+				unsubscribe()
+			}
+			this.#cleanups.add(off)
 			return off
 		}
 		const pending = { name, fn, off: null }
@@ -156,7 +170,7 @@ export class Component extends Emitter {
 		if (!this.app) return
 		for (const pending of this.#pendingBus) {
 			pending.off = this.app.on(pending.name, pending.fn)
-			this.#cleanups.push(pending.off)
+			this.#cleanups.add(pending.off)
 		}
 	}
 

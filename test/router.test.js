@@ -469,4 +469,142 @@ describe('navigation', () => {
 		gate.resolve()
 		app = null
 	})
+
+	test('a throwing error hook does not lock the router', async () => {
+		const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+		class Broken extends Page {
+			async show() {
+				throw new Error('show')
+			}
+		}
+		app = new App({
+			ticker: false,
+			router: fakeAdapter(),
+			hooks: {
+				error: () => {
+					throw new Error('hook')
+				},
+			},
+			routes: [
+				{ path: '/', page: Page },
+				{ path: '/broken', page: Broken },
+				{ path: '/fine', page: Page },
+			],
+		})
+		await app.start()
+		await app.go('/broken')
+		await app.go('/fine')
+		expect(location.pathname).toBe('/fine')
+		expect(app.router.isNavigating).toBe(false)
+		spy.mockRestore()
+	})
+
+	test('a navigation started from beforeLeave waits for the running one', async () => {
+		const log = []
+		let redirected = false
+		app = new App({
+			ticker: false,
+			router: fakeAdapter(),
+			hooks: {
+				beforeLeave: (ctx) => {
+					if (!redirected && ctx.to.pathname === '/b') {
+						redirected = true
+						app.go('/c')
+					}
+				},
+			},
+			routes: [
+				{ path: '/', page: recordingPage(log, 'a') },
+				{ path: '/b', page: recordingPage(log, 'b') },
+				{ path: '/c', page: recordingPage(log, 'c') },
+			],
+		})
+		await app.start()
+		await app.go('/b')
+		await tick()
+		await tick()
+		expect(log.filter((l) => l.endsWith(':create'))).toEqual(['a:create', 'b:create', 'c:create'])
+		expect(app.page.isMounted).toBe(true)
+		expect(location.pathname).toBe('/c')
+	})
+
+	test('replace: true replaces the history entry', async () => {
+		const adapter = fakeAdapter()
+		app = new App({ ticker: false, router: adapter, routes: [{ path: '/:id?', page: Page }] })
+		await app.start()
+		await app.go('/x', { replace: true })
+		expect(adapter.commit.mock.calls.at(-1)[2].history).toBe('replace')
+	})
+
+	test('a lazy page that fails to load goes to fail', async () => {
+		const adapter = fakeAdapter()
+		app = new App({
+			ticker: false,
+			router: adapter,
+			routes: [
+				{ path: '/', page: Page },
+				{
+					path: '/lazy',
+					page: async () => {
+						throw new Error('chunk')
+					},
+				},
+			],
+		})
+		await app.start()
+		const result = await app.go('/lazy')
+		expect(result.failed).toBe(true)
+		expect(adapter.fail.mock.calls[0][1].message).toBe('chunk')
+		expect(adapter.commit).not.toHaveBeenCalled()
+	})
+
+	test('destroy during a navigation stops it before the next page mounts', async () => {
+		const gate = deferred()
+		const created = vi.fn()
+		class Next extends Page {
+			create = created
+		}
+		app = new App({
+			ticker: false,
+			router: fakeAdapter({ load: () => gate.promise }),
+			routes: [
+				{ path: '/', page: Page },
+				{ path: '/next', page: Next },
+			],
+		})
+		await app.start()
+		const pending = app.go('/next')
+		await tick()
+		app.destroy()
+		gate.resolve('')
+		expect((await pending).cancelled).toBe(true)
+		expect(created).not.toHaveBeenCalled()
+		expect(app.page).toBe(null)
+		expect(await app.go('/next')).toEqual({ cancelled: true })
+		app = null
+	})
+
+	test('an unmatched first url emits notfound', async () => {
+		at('/nowhere')
+		const notfound = vi.fn()
+		app = new App({ ticker: false, router: fakeAdapter(), routes: [{ path: '/', page: Page }] })
+		app.on('notfound', notfound)
+		await app.start()
+		expect(notfound).toHaveBeenCalledWith({ url: `${origin()}/nowhere` })
+		expect(app.page).toBe(null)
+	})
+
+	test('a destroyed app cannot start again', async () => {
+		app = new App({ ticker: false })
+		await app.start()
+		app.destroy()
+		await expect(app.start()).rejects.toThrow(/destroyed/)
+		app = null
+	})
+
+	test('static segments with non-ascii characters match the encoded pathname', () => {
+		const routes = compileRoutes([{ path: '/café/:id', name: 'cafe' }])
+		expect(matchUrl('/caf%C3%A9/1', routes)).toMatchObject({ name: 'cafe', params: { id: '1' } })
+		expect(matchUrl('/café/2', routes)).toMatchObject({ name: 'cafe', params: { id: '2' } })
+	})
 })

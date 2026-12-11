@@ -27,7 +27,7 @@ export class Emitter {
 	emit(name, ...args) {
 		const set = this.#events.get(name)
 		if (!set) return false
-		for (const fn of [...set]) fn(...args)
+		for (const fn of [...set]) if (set.has(fn)) fn(...args)
 		return true
 	}
 

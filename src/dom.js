@@ -13,7 +13,8 @@ export function resolveElements(spec, root) {
 	if (spec == null) return null
 	if (spec instanceof Element || isNodeList(spec)) return spec
 	if (typeof spec === 'string') {
-		const found = (root ?? document).querySelectorAll(spec)
+		if (!root) return null
+		const found = root.querySelectorAll(spec)
 		if (found.length === 0) return null
 		if (found.length === 1) return found[0]
 		return found

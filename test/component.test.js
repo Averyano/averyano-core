@@ -45,6 +45,14 @@ describe('Component query', () => {
 		expect(c.elements.outside.textContent).toBe('O')
 	})
 
+	test('a missing root element gives empty results instead of document matches', () => {
+		const c = new Component({ element: '.missing', elements: { title: '.title' } }).mount()
+		expect(c.element).toBe(null)
+		expect(c.elements.title).toBe(null)
+		expect(c.$('.title')).toBe(null)
+		expect(c.$$('.btn')).toEqual([])
+	})
+
 	test('child queries are scoped to the root element', () => {
 		const c = new Component({ element: '.inner', elements: { title: '.title' } }).mount()
 		expect(c.elements.title).toBe(null)
@@ -347,6 +355,18 @@ describe('Component cleanup helpers', () => {
 		a.$emit('hello', 'y')
 		expect(fn).toHaveBeenCalledTimes(1)
 		expect(fn).toHaveBeenCalledWith('x')
+	})
+
+	test('listen after destroy does nothing, onCleanup after destroy runs at once', () => {
+		const c = new Component().mount()
+		c.destroy()
+		const fn = vi.fn()
+		c.listen(window, 'x-late', fn)
+		window.dispatchEvent(new Event('x-late'))
+		expect(fn).not.toHaveBeenCalled()
+		const cleanup = vi.fn()
+		c.onCleanup(cleanup)
+		expect(cleanup).toHaveBeenCalledTimes(1)
 	})
 
 	test('$emit without an app returns false', () => {

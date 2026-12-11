@@ -1,4 +1,4 @@
-import { linkFromEvent, stateIndex, writeHistory } from './links.js'
+import { linkFromEvent, hasIndex, stateIndex, writeHistory } from './links.js'
 
 export const defaultHead = [
 	'meta[name="description"]',
@@ -118,7 +118,8 @@ export function fetchRouter({
 	}
 
 	const onPopState = (event) => {
-		const next = stateIndex(event.state)
+		if (!hasIndex(event.state)) writeHistory('replace', location.href, index, event.state)
+		const next = stateIndex(event.state, index)
 		const direction = next < index ? 'back' : next > index ? 'forward' : null
 		index = next
 		router.navigate(location.href, { trigger: 'popstate', history: false, direction })

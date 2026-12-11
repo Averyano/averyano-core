@@ -13,7 +13,7 @@ export function compilePath(path) {
 			keys.push(segment.slice(1, optional ? -1 : undefined))
 			pattern += optional ? '(?:/([^/]+))?' : '/([^/]+)'
 		} else {
-			pattern += '/' + escape(segment)
+			pattern += '/' + escape(encodeURI(segment))
 		}
 	}
 	return { regex: new RegExp(`^${pattern}/?$`), keys }

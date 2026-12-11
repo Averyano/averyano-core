@@ -49,6 +49,7 @@ export class App extends Emitter {
 		this.viewport = App.measure()
 		this.frame = { time: 0, delta: 0, now: 0 }
 		this.isStarted = false
+		this.isDestroyed = false
 		this.#pendingComponents = components
 		this.router = new Router(this, { routes, adapter: router, locales })
 	}
@@ -66,6 +67,7 @@ export class App extends Emitter {
 	}
 
 	async start() {
+		if (this.isDestroyed) throw new Error('App was destroyed; create a new App to start again')
 		if (this.isStarted) return this
 		this.isStarted = true
 		this.#controller = new AbortController()
@@ -137,6 +139,7 @@ export class App extends Emitter {
 		this.page = null
 		for (const child of [...this.children].reverse()) this.remove(child)
 		this.isStarted = false
+		this.isDestroyed = true
 		this.emit('destroy', this)
 		this.clear()
 	}

@@ -13,6 +13,7 @@ B2 examples (vite multi-page with fetchRouter + history states demo); apply Revi
 - A5 Router core: compiled patterns (:p, :p?, *, multi-path, trailing slash, decode, other origin → null), locales strip/localize, serialized queue (latest waiting wins, superseded resolves), pipelines initial / other page (load ∥ leave → commit → enter) / same page (commit → onRoute) / hash / same, reuse rule (route.reuse ?? adapter.reuse ?? !adapter.load), lazy pages, title, fail + error paths, staticRouter default (71 tests).
 - A6 historyRouter: one delegated click listener, link rules (modifiers, target, download, rel=external, other origin, non-http, same-page hash, data-router-ignore, selector option), data-router-history=replace, popstate with back/forward from a history.state index, URL kept in step when popstate lands mid-navigation, hash scroll, scroll:'top' (96 tests).
 - B1 fetchRouter: fetch (Accept html, same-origin creds), LRU cache + hover/touch prefetch, redirect keeps final URL, container swap + wrapper data-page + ctx.template, head swap (title, description, robots, theme-color, og, twitter, canonical, hreflang, html lang/dir), manual scroll restoration saved in history.state, top/hash scroll, fail → location.assign (popstate → reload), NavigationError (111 tests).
+- Review A (reviewer agent, 4 bugs + 9 risks, all fixed with regression tests): queue marked running before the task starts (beforeLeave → app.go no longer runs two navigations), try/finally unlock + error hook guarded, replace option, page resolved alongside load (lazy chunk failure → fail, not blank page), destroy aborts in-flight navigation, navigate after destroy cancelled, initial notfound event, href="#" left to browser, popstate onto stateless entries keeps index, emit skips listeners removed mid-emit, listen/onCleanup after destroy, $on off drops its cleanup, App destroy is final, encoded static segments, missing root → null elements (123 tests).
 
 ## Decisions (taken without the user)
 - 2026-12-11 Branches: `v0.1` in @avery (from master c6daef1), `framework` in the portfolio (from master 5fb06da).
@@ -21,6 +22,7 @@ B2 examples (vite multi-page with fetchRouter + history states demo); apply Revi
 - 2026-12-11 Framework CLAUDE.md (untracked user file) gets rewritten for v0.1 and committed.
 - 2026-12-11 Reuse rule: same page ref keeps the instance (onRoute) when the adapter doesn't load documents; fetch-style adapters remount unless route.reuse: true.
 - 2026-12-11 Page template is set before mount: route.name, else the adapter's ctx.template (fetch: data-template of the swapped container), else the page element's data-template.
+- 2026-12-11 Component lifecycle keeps declared children mounting before the parent's create(); PLAN.md updated (reviewer flagged the mismatch).
 
 ## Awaiting user
 (none)
@@ -34,3 +36,4 @@ B2 examples (vite multi-page with fetchRouter + history states demo); apply Revi
 - 2026-12-11 A5 done.
 - 2026-12-11 A6 done.
 - 2026-12-11 B1 done.
+- 2026-12-11 Review A done.

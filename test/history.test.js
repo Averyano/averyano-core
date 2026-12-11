@@ -50,6 +50,7 @@ beforeEach(() => {
 		<a id="mail" href="mailto:a@b.c">M</a>
 		<a id="unknown" href="/not-routed">U</a>
 		<a id="hash" href="#section">H</a>
+		<a id="top" href="#">T</a>
 		<div data-router-ignore><a id="ignored" href="/projects/y">I</a></div>
 		<a id="optin" href="/projects/z" data-page-link>Z</a>
 		<section id="section"></section>`
@@ -74,6 +75,7 @@ describe('link rules', () => {
 		['offsite', {}],
 		['mail', {}],
 		['hash', {}],
+		['top', {}],
 		['ignored', {}],
 		['warsaw', { metaKey: true }],
 		['warsaw', { ctrlKey: true }],
@@ -228,5 +230,19 @@ describe('historyRouter', () => {
 		expect(app.listenerCount()).toBe(0)
 		spy.mockRestore()
 		app = null
+	})
+
+	test('a popstate onto an entry the browser made itself keeps the known index', async () => {
+		await startApp()
+		await app.go('/projects/a')
+		await app.go('/projects/b')
+		history.pushState(null, '', '/projects/b#faq')
+		window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+		await flush()
+		expect(history.state.__avery).toBe(2)
+		expect(app.router.adapter.index).toBe(2)
+		popTo('/projects/a', { __avery: 1 })
+		await flush()
+		expect(app.page.routes.at(-1).direction).toBe('back')
 	})
 })

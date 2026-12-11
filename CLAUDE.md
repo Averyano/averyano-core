@@ -60,6 +60,10 @@ plans/v0.1/         PLAN.md, PROGRESS.md, RULES.md
 - History index lives in `history.state.__avery`; popstate onto an entry without it (a native hash
   jump) keeps the last known index and stamps the entry.
 - `App.destroy()` is final (bus cleared); `start()` afterwards throws.
+- Frame loop: the rAF ticker requests the next frame before running components, so one throwing frame
+  doesn't stop the loop (an error repeats every frame instead of freezing the page). Components update in
+  the order they were added; a canvas app puts its renderer last. The first frame's delta counts from
+  `start()` (clamped), not 0.
 - happy-dom quirk: a click dispatched on a child of an `<a>` navigates before document listeners
   run; tests click the anchor itself (real browsers are fine, see `bun run check`).
 - Playwright quirk (checks): `framenavigated` also fires for pushState / replaceState; detect real

@@ -89,6 +89,22 @@ describe('App', () => {
 		expect(seen).toEqual(['leaf', 'page'])
 	})
 
+	test('with a running ticker the first frame advances by the time since start', async () => {
+		const deltas = []
+		class C extends Component {
+			update({ delta }) {
+				deltas.push(delta)
+			}
+		}
+		const ticker = manualTicker()
+		app = new App({ components: [C], ticker, maxDelta: 0.05 })
+		const started = performance.now()
+		await app.start()
+		app.tick(started + 30)
+		expect(deltas[0]).toBeGreaterThan(0)
+		expect(deltas[0]).toBeLessThanOrEqual(0.05)
+	})
+
 	test('a custom ticker is used and released on destroy', async () => {
 		const ticker = manualTicker()
 		app = new App({ ticker })

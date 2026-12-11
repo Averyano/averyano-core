@@ -164,7 +164,7 @@ export class App extends Emitter {
 		const { ticker } = this.options
 		if (!ticker) return
 		this.#ticker = ticker === 'raf' ? createRafTicker() : ticker
-		this.#lastTime = null
+		this.#lastTime = performance.now()
 		this.#ticker.add(this.#tick)
 	}
 

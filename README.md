@@ -118,7 +118,7 @@ const app = new App({
 	router,                  // adapter; null = no client navigation (app.go does a full page load)
 	components,              // persistent components (instances or classes), mounted once
 	ticker: 'raf',           // or anything with add(fn) / remove(fn), e.g. gsap.ticker; false = none
-	maxDelta: 0.1,           // seconds; frame delta is clamped to [0, maxDelta]
+	maxDelta: 0.1,           // seconds; frame delta is clamped to [0, maxDelta]; the first frame counts from start()
 	resize: { debounce: 0 }, // 0 = once per frame; > 0 = wait for quiet (ms); { sync: true } = inside the event
 	locales,                 // { codes: ['en', 'fr'], fallback: 'en', prefixFallback: false }
 	hooks,                   // awaited: beforeLeave, afterLeave, beforeEnter, afterEnter, error

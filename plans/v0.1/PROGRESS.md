@@ -3,7 +3,7 @@
 STATUS: RUNNING
 
 ## Next
-B4 Barba adapter example + docs (README, CLAUDE.md, CHANGELOG), then Review B
+Review B (fetch.js, examples, check script), then C1 portfolio: link framework, App + historyRouter, ticker/resize through App
 
 ## Done
 - A1 Tooling: 0.1.0-dev package (ESM, exports, no deps), vitest 5 + happy-dom 21, old src/dist removed.
@@ -15,6 +15,7 @@ B4 Barba adapter example + docs (README, CLAUDE.md, CHANGELOG), then Review B
 - B1 fetchRouter: fetch (Accept html, same-origin creds), LRU cache + hover/touch prefetch, redirect keeps final URL, container swap + wrapper data-page + ctx.template, head swap (title, description, robots, theme-color, og, twitter, canonical, hreflang, html lang/dir), manual scroll restoration saved in history.state, top/hash scroll, fail → location.assign (popstate → reload), NavigationError (111 tests).
 - Review A (reviewer agent, 4 bugs + 9 risks, all fixed with regression tests): queue marked running before the task starts (beforeLeave → app.go no longer runs two navigations), try/finally unlock + error hook guarded, replace option, page resolved alongside load (lazy chunk failure → fail, not blank page), destroy aborts in-flight navigation, navigate after destroy cancelled, initial notfound event, href="#" left to browser, popstate onto stateless entries keeps index, emit skips listeners removed mid-emit, listen/onCleanup after destroy, $on off drops its cleanup, App destroy is final, encoded static segments, missing root → null elements (123 tests).
 - B2 examples/site (vite MPA, clean URLs in dev + preview): fetchRouter site (home/about/cases with WAAPI fade pages, persistent canvas Orb) + /states historyRouter demo (onRoute WAAPI moves, deep links). B3 scripts/check/site.mjs (bun run check; playwright-core + system Chrome against vite preview): 26/26 twice — persistent update loop, head swap, no document reload, scroll top/restore, hash target, fresh page instances without duplicate listeners, back mid-transition consistent, rapid clicks, cmd-click new tab, 60 navigations add no window/document/bus listeners (CDP), deep links, states onRoute/back/spam, data-router-ignore full load, 0 console errors.
+- B4 examples/adapters/barba.js (externally driven adapter; not exercised by checks), README (full API, adapters, contract, vue-router sketch, 0.0.x migration table), CLAUDE.md rewritten for v0.1, CHANGELOG 0.1.0 entry.
 
 ## Decisions (taken without the user)
 - 2026-12-11 Branches: `v0.1` in @avery (from master c6daef1), `framework` in the portfolio (from master 5fb06da).
@@ -26,7 +27,7 @@ B4 Barba adapter example + docs (README, CLAUDE.md, CHANGELOG), then Review B
 - 2026-12-11 Component lifecycle keeps declared children mounting before the parent's create(); PLAN.md updated (reviewer flagged the mismatch).
 
 ## Awaiting user
-(none)
+- Barba adapter is an untested example (no @barba/core installed); verify before relying on it.
 
 ## Log
 - 2026-12-11 Program started; plan, rules, ledger written.
@@ -39,3 +40,4 @@ B4 Barba adapter example + docs (README, CLAUDE.md, CHANGELOG), then Review B
 - 2026-12-11 B1 done.
 - 2026-12-11 Review A done.
 - 2026-12-11 B2+B3 done.
+- 2026-12-11 B4 done.

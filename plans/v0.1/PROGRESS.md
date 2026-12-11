@@ -3,7 +3,7 @@
 STATUS: RUNNING
 
 ## Next
-Review C (reviewer agent on portfolio src/), then D1 routes /projects/:id
+Review D findings (reviewer running), then E: extras (Preloader / image hover on the new Component, gsap optional) + publish prep
 
 ## Done
 - A1 Tooling: 0.1.0-dev package (ESM, exports, no deps), vitest 5 + happy-dom 21, old src/dist removed.
@@ -18,6 +18,7 @@ Review C (reviewer agent on portfolio src/), then D1 routes /projects/:id
 - B4 examples/adapters/barba.js (externally driven adapter; not exercised by checks), README (full API, adapters, contract, vue-router sketch, 0.0.x migration table), CLAUDE.md rewritten for v0.1, CHANGELOG 0.1.0 entry.
 - Review B (reviewer agent, 3 bugs + 7 risks, fixed with tests): scroll saved while scrolling (debounced) and on beforeLeave; cross-origin redirect → full load; redirect re-matched (other page → full load, same page → route follows); popstate aborts an in-flight navigation before it commits (no corrupted entries); native hash entries count as new entries (index+1); cache validates the container before storing + maxAge (5 min default); hash-only back restores scroll; data-page set on first page and cleared when a page has no template; barba example falls back to Barba-free full loads for unmatched URLs. Framework: resize sync option (133 unit, 26/26 browser).
 - C1+C2 portfolio on @averyano/core: main.js → config/viewport/theme/settings/view/frame/peek/input/cursor/resume/dom/util + gl/* + components (Stage, Cursor, Input, Chrome, Render) on App (maxDelta 0.05, resize sync). Cause of peek flakiness: renderer.render ran before the cursor update; Render component last fixes it (peek 42/42 ×3). swipe 22/22, switch 70/70, gui 31/33 (= baseline), perf 0 slow frames, orient r 0.999, smoke 0 errors. Portfolio CLAUDE.md code map.
+- Review C (reviewer agent: 0 bugs, 2 risks): first frame delta now counts from start (framework fix + test); loop-keeps-running-after-error documented as intended. D1 /projects/:id: ProjectsPage + showProject promises (router waits), goProject for every input path, deep link openNow, unknown id → /projects, titles; dev/preview rewrite; routes.mjs 20/20. D2/D3 build writes dist/projects/<id>.html (title/description/og:url), wrangler dev curl matrix + routes-dist.mjs 7/7; regression peek 42/42, swipe 22/22, switch 70/70, gui 31/33; docs (portfolio CLAUDE.md Routes + Verifying, README URLs).
 
 ## Decisions (taken without the user)
 - 2026-12-11 Branches: `v0.1` in @avery (from master c6daef1), `framework` in the portfolio (from master 5fb06da).
@@ -49,3 +50,4 @@ Review C (reviewer agent on portfolio src/), then D1 routes /projects/:id
 - 2026-12-11 Review B done; portfolio baseline checks: peek 42/42, switch 70/70, swipe 21/22 (landscape short flick), gui 31/33 (row box/gutter expect old frame defaults).
 - 2026-12-11 C2 WIP committed on framework branch: main.js split into modules + Stage/Cursor/Input/Chrome components on App; build ok, smoke 0 errors, swipe 22/22, switch 70/70, gui 31/33 (= baseline), peek flaky. Usage limit reached here.
 - 2026-12-11 C2 done (portfolio c8722d5).
+- 2026-12-11 D1-D3 done (portfolio 19974a0, 94b6155).

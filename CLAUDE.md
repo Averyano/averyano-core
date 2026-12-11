@@ -58,7 +58,8 @@ plans/v0.1/         PLAN.md, PROGRESS.md, RULES.md
 - Page template: route `name`, else adapter `ctx.template` (fetch: swapped container's
   `data-template`), else the page element's `data-template`; set before mount.
 - History index lives in `history.state.__avery`; popstate onto an entry without it (a native hash
-  jump) keeps the last known index and stamps the entry.
+  jump the browser just pushed) counts as a new entry (index + 1) and stamps it. A popstate while a
+  navigation is still loading aborts that navigation before it commits.
 - `App.destroy()` is final (bus cleared); `start()` afterwards throws.
 - Frame loop: the rAF ticker requests the next frame before running components, so one throwing frame
   doesn't stop the loop (an error repeats every frame instead of freezing the page). Components update in

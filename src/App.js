@@ -1,5 +1,6 @@
 import { Emitter } from './Emitter.js'
 import { Component } from './Component.js'
+import { Router } from './router/Router.js'
 
 const rafTicker = {
 	add(fn) {
@@ -28,7 +29,17 @@ export class App extends Emitter {
 	#tick = () => this.tick(performance.now())
 	#pendingComponents = []
 
-	constructor({ components = [], ticker = 'raf', maxDelta = 0.1, resize = {}, hooks = {}, ...rest } = {}) {
+	constructor({
+		routes = [],
+		router = null,
+		locales = null,
+		components = [],
+		ticker = 'raf',
+		maxDelta = 0.1,
+		resize = {},
+		hooks = {},
+		...rest
+	} = {}) {
 		super()
 		this.options = { ticker, maxDelta, resize, hooks, ...rest }
 		this.hooks = hooks
@@ -39,6 +50,7 @@ export class App extends Emitter {
 		this.frame = { time: 0, delta: 0, now: 0 }
 		this.isStarted = false
 		this.#pendingComponents = components
+		this.router = new Router(this, { routes, adapter: router, locales })
 	}
 
 	get app() {
@@ -62,9 +74,17 @@ export class App extends Emitter {
 		this.#pendingComponents = []
 		window.addEventListener('resize', () => this.#queueResize(), { signal: this.#controller.signal })
 		this.#startTicker()
-		await this.startRouting?.()
+		await this.router.start()
 		this.emit('start', this)
 		return this
+	}
+
+	go(url, options) {
+		return this.router.go(url, options)
+	}
+
+	match(url) {
+		return this.router.match(url)
 	}
 
 	add(component) {
@@ -112,7 +132,7 @@ export class App extends Emitter {
 		this.#stopTicker()
 		this.#controller?.abort()
 		clearTimeout(this.#resizeTimer)
-		this.stopRouting?.()
+		this.router.destroy()
 		this.page?.destroy()
 		this.page = null
 		for (const child of [...this.children].reverse()) this.remove(child)

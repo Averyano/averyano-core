@@ -34,6 +34,9 @@ const makeFetch = () =>
 	vi.fn(async (url) => {
 		const { pathname } = new URL(url, location.href)
 		if (pathname === '/redirect') return response(site['/moved'], { redirected: true, url: `${location.origin}/moved` })
+		if (pathname === '/away') return response(site['/moved'], { redirected: true, url: 'https://elsewhere.example/x' })
+		if (pathname === '/to-case') return response(site['/cases/one'], { redirected: true, url: `${location.origin}/cases/one` })
+		if (pathname === '/plain') return response('<html><body><main class="wrapper"><div class="content"><h1>plain</h1></div></main></body></html>')
 		if (pathname === '/json') return response('{}', { type: 'application/json' })
 		if (pathname === '/empty') return response('<html><body><p>no container</p></body></html>')
 		if (pathname === '/offline') throw new TypeError('Failed to fetch')
@@ -67,7 +70,7 @@ const startApp = async (options = {}, routes) => {
 			{ path: '/', page: class extends Recorder { constructor() { super({ element: '.content' }) } } },
 			{ path: '/about', page: class extends Recorder { constructor() { super({ element: '.content', elements: { team: '#team' } }) } } },
 			{ path: '/cases/:id', page: Recorder },
-			{ path: ['/redirect', '/moved', '/json', '/empty', '/offline', '/gone'], page: Recorder },
+			{ path: ['/redirect', '/moved', '/json', '/empty', '/offline', '/gone', '/away', '/to-case', '/plain'], page: Recorder },
 		],
 	})
 	await app.start()
@@ -229,5 +232,134 @@ describe('fetchRouter', () => {
 		app.destroy()
 		expect(app.listenerCount()).toBe(0)
 		app = null
+	})
+
+	test('the scroll position of the page being left is saved while scrolling', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+		await startApp()
+		Object.defineProperty(window, 'scrollY', { value: 640, configurable: true })
+		window.dispatchEvent(new Event('scroll'))
+		vi.advanceTimersByTime(200)
+		vi.useRealTimers()
+		expect(history.state.scroll).toEqual({ x: 0, y: 640 })
+		Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+	})
+
+	test('scroll is saved before the leave animation on a link navigation', async () => {
+		const seen = []
+		await startApp()
+		app.page.hide = async () => {
+			seen.push(history.state.scroll?.y)
+		}
+		Object.defineProperty(window, 'scrollY', { value: 300, configurable: true })
+		await app.go('/about')
+		expect(seen).toEqual([300])
+		Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+	})
+
+	test('a redirect to another origin falls back to a full load', async () => {
+		const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
+		await startApp()
+		const result = await app.go('/away')
+		expect(result.failed).toBe(true)
+		expect(assign).toHaveBeenCalledWith(`${location.origin}/away`)
+		assign.mockRestore()
+	})
+
+	test('a redirect is matched again: other page falls back, same page updates the route', async () => {
+		const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
+		await startApp(
+			{},
+			[
+				{ path: '/', page: Recorder },
+				{ path: ['/to-case', '/redirect'], page: class extends Recorder {} },
+				{ path: ['/cases/:id', '/moved'], page: Recorder },
+			],
+		)
+		expect((await app.go('/to-case')).failed).toBe(true)
+		assign.mockRestore()
+		app.destroy()
+		await startApp({}, [
+			{ path: '/', page: class extends Recorder {} },
+			{ path: ['/redirect', '/moved'], page: Recorder },
+		])
+		await app.go('/redirect')
+		expect(app.route.pathname).toBe('/moved')
+		expect(location.pathname).toBe('/moved')
+	})
+
+	test('back pressed while a push is loading cancels the push', async () => {
+		let release
+		fetcher = makeFetch()
+		const slowFetch = vi.fn(async (url) => {
+			if (new URL(url).pathname === '/about') await new Promise((r) => (release = r))
+			return fetcher(url)
+		})
+		app = new App({
+			ticker: false,
+			router: fetchRouter({ fetch: slowFetch }),
+			routes: [
+				{ path: '/', page: class extends Recorder {} },
+				{ path: '/about', page: class extends Recorder {} },
+				{ path: '/cases/:id', page: Recorder },
+			],
+		})
+		history.replaceState(null, '', '/cases/one')
+		loadInitial('/cases/one')
+		await app.start()
+		await app.go('/')
+		const indexBefore = history.state.__avery
+		const push = app.go('/about')
+		await flush()
+		history.replaceState({ __avery: indexBefore - 1 }, '', '/cases/one')
+		window.dispatchEvent(new PopStateEvent('popstate', { state: { __avery: indexBefore - 1 } }))
+		release()
+		expect((await push).cancelled).toBe(true)
+		await flush(6)
+		expect(location.pathname).toBe('/cases/one')
+		expect(app.route.pathname).toBe('/cases/one')
+		expect(document.querySelector('.content').dataset.template).toBe('case')
+		expect(app.router.adapter.index).toBe(indexBefore - 1)
+	})
+
+	test('cached documents expire after maxAge', async () => {
+		const now = vi.spyOn(Date, 'now')
+		now.mockReturnValue(1000)
+		await startApp({ maxAge: 500 })
+		await app.go('/about')
+		await app.go('/')
+		now.mockReturnValue(2000)
+		await app.go('/about')
+		expect(fetcher.mock.calls.map(([url]) => new URL(url).pathname)).toEqual(['/about', '/', '/about'])
+		now.mockRestore()
+	})
+
+	test('a document without the container is not cached', async () => {
+		const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
+		await startApp()
+		await app.go('/empty')
+		await app.go('/empty')
+		expect(fetcher.mock.calls.filter(([url]) => url.endsWith('/empty'))).toHaveLength(2)
+		expect(app.router.adapter.cacheSize).toBe(0)
+		assign.mockRestore()
+	})
+
+	test('a hash-only back restores the saved scroll', async () => {
+		const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+		await startApp()
+		await app.go('/#part')
+		const state = { __avery: 0, scroll: { x: 0, y: 120 } }
+		history.replaceState(state, '', '/')
+		window.dispatchEvent(new PopStateEvent('popstate', { state }))
+		await flush()
+		expect(scrollTo).toHaveBeenLastCalledWith(0, 120)
+		scrollTo.mockRestore()
+	})
+
+	test('a page without data-template clears data-page on the wrapper', async () => {
+		await startApp()
+		expect(document.querySelector('.wrapper').dataset.page).toBe('home')
+		await app.go('/plain')
+		expect(document.querySelector('.wrapper').hasAttribute('data-page')).toBe(false)
 	})
 })

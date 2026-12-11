@@ -1,4 +1,4 @@
-import { linkFromEvent, hasIndex, stateIndex, writeHistory } from './links.js'
+import { linkFromEvent, popStateIndex, stateIndex, writeHistory } from './links.js'
 
 export function historyRouter({ links, ignore, scroll = false } = {}) {
 	let router = null
@@ -16,9 +16,8 @@ export function historyRouter({ links, ignore, scroll = false } = {}) {
 	}
 
 	const onPopState = (event) => {
-		if (!hasIndex(event.state)) writeHistory('replace', location.href, index, event.state)
-		const next = stateIndex(event.state, index)
-		const direction = next < index ? 'back' : next > index ? 'forward' : null
+		const { next, direction, stamped } = popStateIndex(event.state, index)
+		if (!stamped) writeHistory('replace', location.href, next, event.state)
 		index = next
 		router.navigate(location.href, { trigger: 'popstate', history: false, direction })
 	}

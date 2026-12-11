@@ -27,7 +27,7 @@ export function barbaRouter(barba, { init = {} } = {}) {
 			document.addEventListener('click', onSamePageClick, { capture: true, signal: controller.signal })
 			barba.init({
 				...init,
-				prevent: (args) => router.isSamePage(args.href) || Boolean(init.prevent?.(args)),
+				prevent: (args) => !router.match(args.href) || router.isSamePage(args.href) || Boolean(init.prevent?.(args)),
 				transitions: [
 					{
 						name: 'avery',

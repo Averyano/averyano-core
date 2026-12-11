@@ -3,7 +3,7 @@
 STATUS: RUNNING
 
 ## Next
-Review B (fetch.js, examples, check script), then C1 portfolio: link framework, App + historyRouter, ticker/resize through App
+C2 portfolio split: main.js → modules + App components (Stage, Cursor, Input, Chrome), gate = portfolio checks vs baseline
 
 ## Done
 - A1 Tooling: 0.1.0-dev package (ESM, exports, no deps), vitest 5 + happy-dom 21, old src/dist removed.
@@ -16,6 +16,7 @@ Review B (fetch.js, examples, check script), then C1 portfolio: link framework, 
 - Review A (reviewer agent, 4 bugs + 9 risks, all fixed with regression tests): queue marked running before the task starts (beforeLeave → app.go no longer runs two navigations), try/finally unlock + error hook guarded, replace option, page resolved alongside load (lazy chunk failure → fail, not blank page), destroy aborts in-flight navigation, navigate after destroy cancelled, initial notfound event, href="#" left to browser, popstate onto stateless entries keeps index, emit skips listeners removed mid-emit, listen/onCleanup after destroy, $on off drops its cleanup, App destroy is final, encoded static segments, missing root → null elements (123 tests).
 - B2 examples/site (vite MPA, clean URLs in dev + preview): fetchRouter site (home/about/cases with WAAPI fade pages, persistent canvas Orb) + /states historyRouter demo (onRoute WAAPI moves, deep links). B3 scripts/check/site.mjs (bun run check; playwright-core + system Chrome against vite preview): 26/26 twice — persistent update loop, head swap, no document reload, scroll top/restore, hash target, fresh page instances without duplicate listeners, back mid-transition consistent, rapid clicks, cmd-click new tab, 60 navigations add no window/document/bus listeners (CDP), deep links, states onRoute/back/spam, data-router-ignore full load, 0 console errors.
 - B4 examples/adapters/barba.js (externally driven adapter; not exercised by checks), README (full API, adapters, contract, vue-router sketch, 0.0.x migration table), CLAUDE.md rewritten for v0.1, CHANGELOG 0.1.0 entry.
+- Review B (reviewer agent, 3 bugs + 7 risks, fixed with tests): scroll saved while scrolling (debounced) and on beforeLeave; cross-origin redirect → full load; redirect re-matched (other page → full load, same page → route follows); popstate aborts an in-flight navigation before it commits (no corrupted entries); native hash entries count as new entries (index+1); cache validates the container before storing + maxAge (5 min default); hash-only back restores scroll; data-page set on first page and cleared when a page has no template; barba example falls back to Barba-free full loads for unmatched URLs. Framework: resize sync option (133 unit, 26/26 browser).
 
 ## Decisions (taken without the user)
 - 2026-12-11 Branches: `v0.1` in @avery (from master c6daef1), `framework` in the portfolio (from master 5fb06da).
@@ -25,9 +26,11 @@ Review B (fetch.js, examples, check script), then C1 portfolio: link framework, 
 - 2026-12-11 Reuse rule: same page ref keeps the instance (onRoute) when the adapter doesn't load documents; fetch-style adapters remount unless route.reuse: true.
 - 2026-12-11 Page template is set before mount: route.name, else the adapter's ctx.template (fetch: data-template of the swapped container), else the page element's data-template.
 - 2026-12-11 Component lifecycle keeps declared children mounting before the parent's create(); PLAN.md updated (reviewer flagged the mismatch).
+- 2026-12-11 Portfolio links the framework with bun link (package.json "link:@averyano/core"); switch to the npm version once 0.1.0 is published.
 
 ## Awaiting user
 - Barba adapter is an untested example (no @barba/core installed); verify before relying on it.
+- Portfolio depends on @averyano/core via bun link (machine-local). Publish 0.1.0 to npm (your call) and replace with a version range before building elsewhere (Workers Builds).
 
 ## Log
 - 2026-12-11 Program started; plan, rules, ledger written.
@@ -41,3 +44,4 @@ Review B (fetch.js, examples, check script), then C1 portfolio: link framework, 
 - 2026-12-11 Review A done.
 - 2026-12-11 B2+B3 done.
 - 2026-12-11 B4 done.
+- 2026-12-11 Review B done; portfolio baseline checks: peek 42/42, switch 70/70, swipe 21/22 (landscape short flick), gui 31/33 (row box/gutter expect old frame defaults).

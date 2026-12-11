@@ -70,6 +70,7 @@ export class Router {
 	navigate(url, options = {}) {
 		if (!this.isStarted) return Promise.resolve({ cancelled: true })
 		if (this.#running) {
+			if (options.trigger === 'popstate') this.#controller?.abort()
 			this.#pending?.resolve({ superseded: true })
 			let resolve
 			const promise = new Promise((r) => (resolve = r))
@@ -190,7 +191,7 @@ export class Router {
 		} finally {
 			if (this.#controller === controller) this.#controller = null
 		}
-		if (!this.isStarted) return { to, cancelled: true }
+		if (controller.signal.aborted || !this.isStarted) return { to, cancelled: true }
 		await this.adapter.commit?.(to, loaded, ctx)
 		this.#applyTitle(to)
 		await this.enter(ctx, page)

@@ -232,15 +232,15 @@ describe('historyRouter', () => {
 		app = null
 	})
 
-	test('a popstate onto an entry the browser made itself keeps the known index', async () => {
+	test('a popstate onto an entry the browser made itself counts it as a new entry', async () => {
 		await startApp()
 		await app.go('/projects/a')
 		await app.go('/projects/b')
 		history.pushState(null, '', '/projects/b#faq')
 		window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
 		await flush()
-		expect(history.state.__avery).toBe(2)
-		expect(app.router.adapter.index).toBe(2)
+		expect(history.state.__avery).toBe(3)
+		expect(app.router.adapter.index).toBe(3)
 		popTo('/projects/a', { __avery: 1 })
 		await flush()
 		expect(app.page.routes.at(-1).direction).toBe('back')

@@ -186,15 +186,17 @@ scrolls to the top on new entries.
 
 ```js
 import { fetchRouter } from '@averyano/core/router/fetch'
-fetchRouter({ container: '.content', wrapper, head, prefetch: 'hover', cache: 20, scroll: 'restore', fetch })
+fetchRouter({ container: '.content', wrapper, head, prefetch: 'hover', cache: 20, maxAge: 300000, scroll: 'restore', fetch })
 ```
 
 Classic multi-page site, smooth transitions. Fetches the next document (while the current page
 leaves), swaps `container` and the head entries in `head` (title, description, robots,
 theme-color, og:*, twitter:*, canonical, hreflang alternates, html `lang` / `dir`), sets
 `data-page` on the wrapper from the container's `data-template`, restores scroll positions on
-back/forward, scrolls to `#hash` targets. Documents are cached (LRU, `cache` entries) and
-prefetched on hover. Non-OK responses, non-HTML, a missing container or a network error fall back
+back/forward (saved while scrolling and before each leave), scrolls to `#hash` targets. Documents are
+cached (LRU, `cache` entries, `maxAge` ms) and prefetched on hover. A redirect is matched again: same page
+keeps going on the final URL, another page or another origin falls back to a full load. Back pressed
+while a document loads cancels that navigation. Non-OK responses, non-HTML, a missing container or a network error fall back
 to a normal page load. Scripts inside the swapped container are not executed.
 
 ### Link rules (both adapters)

@@ -24,6 +24,12 @@ export const hasIndex = (state) => typeof state?.[STATE_KEY] === 'number'
 
 export const stateIndex = (state, fallback = 0) => (hasIndex(state) ? state[STATE_KEY] : fallback)
 
+export function popStateIndex(state, current) {
+	if (!hasIndex(state)) return { next: current + 1, direction: null, stamped: false }
+	const next = state[STATE_KEY]
+	return { next, direction: next < current ? 'back' : next > current ? 'forward' : null, stamped: true }
+}
+
 export function writeHistory(mode, url, index, state = null) {
 	const data = { ...(state ?? {}), [STATE_KEY]: index }
 	if (mode === 'push' && url !== location.href) history.pushState(data, '', url)

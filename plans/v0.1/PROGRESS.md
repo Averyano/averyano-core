@@ -3,7 +3,7 @@
 STATUS: RUNNING
 
 ## Next
-C2 portfolio split: main.js → modules + App components (Stage, Cursor, Input, Chrome), gate = portfolio checks vs baseline
+C2 finish: peek.mjs flaky on the split (3-4 of 42 fail per run, different ones; original main.js 3/3 clean, same frame rate ~20ms). Suspects: App frame delta from performance.now() vs rAF timestamp, first-frame delta 0, Cursor update after render. Then Review C, CLAUDE.md update, D routes.
 
 ## Done
 - A1 Tooling: 0.1.0-dev package (ESM, exports, no deps), vitest 5 + happy-dom 21, old src/dist removed.
@@ -45,3 +45,4 @@ C2 portfolio split: main.js → modules + App components (Stage, Cursor, Input, 
 - 2026-12-11 B2+B3 done.
 - 2026-12-11 B4 done.
 - 2026-12-11 Review B done; portfolio baseline checks: peek 42/42, switch 70/70, swipe 21/22 (landscape short flick), gui 31/33 (row box/gutter expect old frame defaults).
+- 2026-12-11 C2 WIP committed on framework branch: main.js split into modules + Stage/Cursor/Input/Chrome components on App; build ok, smoke 0 errors, swipe 22/22, switch 70/70, gui 31/33 (= baseline), peek flaky. Usage limit reached here.

@@ -3,7 +3,7 @@
 STATUS: RUNNING
 
 ## Next
-Review A (code review of src/), then B1 fetchRouter
+B2 examples (vite multi-page with fetchRouter + history states demo); apply Review A findings when the reviewer reports
 
 ## Done
 - A1 Tooling: 0.1.0-dev package (ESM, exports, no deps), vitest 5 + happy-dom 21, old src/dist removed.
@@ -12,6 +12,7 @@ Review A (code review of src/), then B1 fetchRouter
 - A4 App: raf or custom ticker (gsap.ticker-shaped), delta clamped [0,maxDelta], update walk (persistent then page), coalesced/debounced resize, add/remove, destroy; Page base with async show/hide/onRoute (49 tests).
 - A5 Router core: compiled patterns (:p, :p?, *, multi-path, trailing slash, decode, other origin → null), locales strip/localize, serialized queue (latest waiting wins, superseded resolves), pipelines initial / other page (load ∥ leave → commit → enter) / same page (commit → onRoute) / hash / same, reuse rule (route.reuse ?? adapter.reuse ?? !adapter.load), lazy pages, title, fail + error paths, staticRouter default (71 tests).
 - A6 historyRouter: one delegated click listener, link rules (modifiers, target, download, rel=external, other origin, non-http, same-page hash, data-router-ignore, selector option), data-router-history=replace, popstate with back/forward from a history.state index, URL kept in step when popstate lands mid-navigation, hash scroll, scroll:'top' (96 tests).
+- B1 fetchRouter: fetch (Accept html, same-origin creds), LRU cache + hover/touch prefetch, redirect keeps final URL, container swap + wrapper data-page + ctx.template, head swap (title, description, robots, theme-color, og, twitter, canonical, hreflang, html lang/dir), manual scroll restoration saved in history.state, top/hash scroll, fail → location.assign (popstate → reload), NavigationError (111 tests).
 
 ## Decisions (taken without the user)
 - 2026-12-11 Branches: `v0.1` in @avery (from master c6daef1), `framework` in the portfolio (from master 5fb06da).
@@ -19,6 +20,7 @@ Review A (code review of src/), then B1 fetchRouter
 - 2026-12-11 Old modules (Loader, CustomRouter, GlobalHandler, GlobalAnalytics, Preloader, image hover, webp/idle utils) removed from v0.1; extras may return in Phase E.
 - 2026-12-11 Framework CLAUDE.md (untracked user file) gets rewritten for v0.1 and committed.
 - 2026-12-11 Reuse rule: same page ref keeps the instance (onRoute) when the adapter doesn't load documents; fetch-style adapters remount unless route.reuse: true.
+- 2026-12-11 Page template is set before mount: route.name, else the adapter's ctx.template (fetch: data-template of the swapped container), else the page element's data-template.
 
 ## Awaiting user
 (none)
@@ -31,3 +33,4 @@ Review A (code review of src/), then B1 fetchRouter
 - 2026-12-11 A4 done.
 - 2026-12-11 A5 done.
 - 2026-12-11 A6 done.
+- 2026-12-11 B1 done.

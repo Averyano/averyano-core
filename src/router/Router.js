@@ -74,7 +74,7 @@ export class Router {
 	}
 
 	context(to, { trigger = 'api', history = 'push', direction = null, state = null, initial = false } = {}) {
-		return { app: this.app, router: this, from: this.app.route, to, trigger, history, direction, state, initial }
+		return { app: this.app, router: this, from: this.app.route, to, trigger, history, direction, state, initial, template: null }
 	}
 
 	async leave(ctx) {
@@ -93,9 +93,10 @@ export class Router {
 		app.route = ctx.to
 		if (!page) return
 		page.route = ctx.to
+		page.template = ctx.to.route.name ?? ctx.template ?? null
 		app.page = page
 		page.mount(app)
-		page.template = ctx.to.route.name ?? page.element?.dataset?.template ?? null
+		page.template ??= page.element?.dataset?.template ?? null
 		await this.#hook('beforeEnter', ctx)
 		await page.show(ctx)
 		await this.#hook('afterEnter', ctx)

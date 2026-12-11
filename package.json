@@ -7,7 +7,8 @@
 	"exports": {
 		".": "./src/index.js",
 		"./router/history": "./src/router/history.js",
-		"./router/fetch": "./src/router/fetch.js"
+		"./router/fetch": "./src/router/fetch.js",
+		"./extras/preloader": "./src/extras/Preloader.js"
 	},
 	"files": [
 		"src",
@@ -21,7 +22,8 @@
 		"example": "vite --config examples/site/vite.config.js",
 		"example:build": "vite build --config examples/site/vite.config.js",
 		"example:preview": "vite preview --config examples/site/vite.config.js",
-		"check": "node scripts/check/site.mjs"
+		"check": "node scripts/check/site.mjs",
+		"prepublishOnly": "bun run test"
 	},
 	"author": "@averyano",
 	"license": "ISC",

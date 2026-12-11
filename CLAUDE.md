@@ -32,6 +32,8 @@ src/
     links.js        link rules, history.state index helpers
     history.js      historyRouter adapter
     fetch.js        fetchRouter adapter (fetch, cache, prefetch, container + head swap, scroll restore)
+  extras/
+    Preloader.js    [data-pre] loader with progress (no gsap); exported as `./extras/preloader` and from index
 test/               vitest (happy-dom): emitter, component, app, router, history, fetch
 examples/site/      Vite MPA: fetchRouter pages + /states historyRouter demo (also the check target)
 examples/adapters/  barba.js (example adapter, not covered by checks)

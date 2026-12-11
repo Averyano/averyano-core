@@ -16,7 +16,8 @@ Rewrite. Breaking: see README → "Migrating from 0.0.x".
   second navigation; `pushState` after the new page was created; fetch errors left links dead and
   non-200 hard-redirected to `/404`; cmd-click hijacked; `<head>` never updated; detection not
   awaited; whole lodash bundled.
-- Removed: Preloader, image hover effect, Firebase analytics, cookie / webp / idle-callback utils,
+- `extras/preloader`: Preloader rebuilt without gsap (progress events, `--progress`, promise from `load()`).
+- Removed: image hover effect (site code), Firebase analytics, cookie / webp / idle-callback utils,
   `lodash`, `events`, `gsap` dependencies.
 
 ## 0.0.9 (2025-11-11)

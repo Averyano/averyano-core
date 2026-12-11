@@ -244,6 +244,26 @@ const adapter = {
 }
 ```
 
+## Extras
+
+### Preloader
+
+```js
+import { Preloader } from '@averyano/core/extras/preloader'
+
+const preloader = app.add(new Preloader({ element: '.preloader', selector: '[data-pre]', minDuration: 600 }))
+preloader.on('progress', (p) => bar.style.transform = `scaleX(${p})`)
+await preloader.load(document.querySelector('.content'))
+```
+
+Loads every `[data-pre]` inside `root` (`data-pre-webp` wins when present), then sets `src` on
+images and `background-image` on other elements and removes the attributes. Progress (0–1) goes to
+the `progress` event, the `preloader:progress` bus event, `--progress` and `data-progress` (percent)
+on the preloader element; `load()` resolves with the number of assets after `minDuration` ms at least
+(`complete` / `preloader:complete`). A failed image counts as done. No animation of its own: style
+`--progress` or listen to `progress`. With `fetchRouter`, call it in `hooks.beforeEnter` on the
+new container.
+
 ## Migrating from 0.0.x
 
 | 0.0.x | 0.1 |
@@ -258,7 +278,8 @@ const adapter = {
 | links needed `[data-page-link]` | all internal links by default; `links: '[data-page-link]'` keeps opt-in |
 | `[data-element-link]`, `scrollTo` events | `#hash` links (native) or `app.go('#id')` |
 | `window.LOCALES` global | `locales` option |
-| Preloader, image hover, analytics, webp / detection utils | removed from the core |
+| Preloader (gsap loading bar, `GlobalHandler.isWebpSupported`) | `extras/preloader`: no gsap, progress via events / `--progress`, webp always preferred |
+| image hover effect, analytics, webp / detection utils | removed (site code; keep a copy in the site) |
 
 ## Development
 

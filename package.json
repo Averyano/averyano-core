@@ -1,16 +1,32 @@
 {
 	"name": "@averyano/core",
-	"version": "0.0.9",
-	"description": "JavaScript library for front-end web development.",
+	"version": "0.1.0-dev",
+	"description": "Small vanilla JavaScript component system with a pluggable router.",
+	"type": "module",
 	"main": "src/index.js",
+	"exports": {
+		".": "./src/index.js",
+		"./router/history": "./src/router/history.js",
+		"./router/fetch": "./src/router/fetch.js"
+	},
+	"files": [
+		"src",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
 	"scripts": {
-		"build": ""
+		"test": "vitest run",
+		"test:watch": "vitest"
 	},
 	"author": "@averyano",
 	"license": "ISC",
-	"dependencies": {
-		"events": "^3.3.0",
-		"gsap": "^3.12.5",
-		"lodash": "^4.17.21"
+	"repository": {
+		"type": "git",
+		"url": "git+ssh://git@github.com/Averyano/averyano-core.git"
+	},
+	"devDependencies": {
+		"happy-dom": "^21.0.4",
+		"vitest": "^5.1.2"
 	}
 }

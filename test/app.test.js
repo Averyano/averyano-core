@@ -132,6 +132,18 @@ describe('App', () => {
 		expect(busResize).toHaveBeenCalledTimes(1)
 	})
 
+	test('resize sync option calls onResize inside the event', async () => {
+		const onResize = vi.fn()
+		class C extends Component {
+			onResize = onResize
+		}
+		app = new App({ components: [C], ticker: false, resize: { sync: true } })
+		await app.start()
+		onResize.mockClear()
+		window.dispatchEvent(new Event('resize'))
+		expect(onResize).toHaveBeenCalledTimes(1)
+	})
+
 	test('resize debounce option waits for quiet', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
 		const onResize = vi.fn()

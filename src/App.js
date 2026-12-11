@@ -145,6 +145,7 @@ export class App extends Emitter {
 	}
 
 	#queueResize() {
+		if (this.options.resize.sync) return this.resize()
 		const wait = this.options.resize.debounce ?? 0
 		if (wait > 0) {
 			clearTimeout(this.#resizeTimer)

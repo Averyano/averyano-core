@@ -1,6 +1,6 @@
 # Change log
 
-## 0.1.0 (unreleased, branch v0.1)
+## 0.1.0 (2026-12-18)
 
 Rewrite. Breaking: see README → "Migrating from 0.0.x".
 

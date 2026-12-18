@@ -1,6 +1,6 @@
 {
 	"name": "@averyano/core",
-	"version": "0.1.0-dev",
+	"version": "0.1.0",
 	"description": "Small vanilla JavaScript component system with a pluggable router.",
 	"type": "module",
 	"main": "src/index.js",
